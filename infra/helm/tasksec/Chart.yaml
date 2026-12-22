@@ -1,0 +1,6 @@
+apiVersion: v2
+name: tasksec
+description: Chart Helm durci pour l'application de démonstration DevSecOps TaskSec
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

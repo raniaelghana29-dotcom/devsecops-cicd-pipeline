@@ -1,0 +1,4 @@
+# Fichier d'exceptions Trivy (faux positifs / risques acceptés)
+# Chaque entrée DOIT comporter : identifiant CVE, justification, propriétaire, date d'expiration.
+# Format :
+# CVE-XXXX-YYYY exp:2027-03-01  # Justification : non exploitable dans notre contexte

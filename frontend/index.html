@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskSec — Chaîne CI/CD DevSecOps</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="shield" aria-hidden="true">🛡️</span>
+        <div>
+          <h1>TaskSec</h1>
+          <p class="subtitle">Suivi des vulnérabilités &amp; remédiations DevSecOps</p>
+        </div>
+      </div>
+      <div class="status-pill" id="api-status">API : vérification…</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid" aria-label="Statistiques">
+      <article class="stat-card">
+        <span class="stat-label">Total</span>
+        <strong id="stat-total">0</strong>
+      </article>
+      <article class="stat-card sev-critical">
+        <span class="stat-label">Critiques</span>
+        <strong id="stat-critical">0</strong>
+      </article>
+      <article class="stat-card sev-high">
+        <span class="stat-label">Hautes</span>
+        <strong id="stat-high">0</strong>
+      </article>
+      <article class="stat-card sev-resolved">
+        <span class="stat-label">Résolues</span>
+        <strong id="stat-resolved">0</strong>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h2>Nouvelle tâche de sécurité</h2>
+      <form id="task-form" class="task-form">
+        <div class="form-row">
+          <label for="title">Titre</label>
+          <input id="title" name="title" type="text" required minlength="3" maxlength="120"
+                 placeholder="Ex : Corriger CVE détectée par Trivy" />
+        </div>
+        <div class="form-row">
+          <label for="severity">Sévérité</label>
+          <select id="severity" name="severity">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
+          </select>
+        </div>
+        <div class="form-row full">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" rows="2" maxlength="1000"
+                    placeholder="Détails techniques, référence CVE ou action attendue"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Ajouter la tâche</button>
+        </div>
+      </form>
+      <p id="form-feedback" class="feedback" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Backlog de sécurité</h2>
+        <div class="filters">
+          <label for="filter-severity" class="sr-only">Filtrer par sévérité</label>
+          <select id="filter-severity">
+            <option value="">Toutes sévérités</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+      </div>
+      <div id="tasks-list" class="tasks-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    PFA CIR 2026-2027 — Mise en place d'une chaîne CI/CD sécurisée (DevSecOps)
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

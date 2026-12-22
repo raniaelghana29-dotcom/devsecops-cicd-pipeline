@@ -1,0 +1,8 @@
+# Propriétaires par défaut (revue obligatoire sur main)
+* @raniaelghana29-dotcom
+
+# Pipeline CI/CD et configuration de sécurité
+/.github/ @raniaelghana29-dotcom
+/infra/ @raniaelghana29-dotcom
+/.gitleaks.toml @raniaelghana29-dotcom
+/.trivyignore @raniaelghana29-dotcom

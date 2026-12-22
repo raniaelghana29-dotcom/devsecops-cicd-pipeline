@@ -1,0 +1,11 @@
+title = "Configuration Gitleaks - TaskSec DevSecOps"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exclure uniquement les fichiers de documentation et exemples anonymisés"
+paths = [
+  '''docs/.*\.md$''',
+  '''\.trivyignore$''',
+]

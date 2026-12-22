@@ -1,0 +1,52 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: tasksec-require-signed-images
+  annotations:
+    policies.kyverno.io/title: Exiger des images signées avec Cosign
+    policies.kyverno.io/category: Supply Chain Security
+    policies.kyverno.io/severity: high
+spec:
+  validationFailureAction: Enforce
+  webhookTimeoutSeconds: 30
+  rules:
+    - name: verify-cosign-signature
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - tasksec-staging
+                - tasksec-prod
+      verifyImages:
+        - imageReferences:
+            - "ghcr.io/raniaelghana29-dotcom/devsecops-cicd-pipeline/*"
+          attestors:
+            - entries:
+                - keyless:
+                    subject: "https://github.com/raniaelghana29-dotcom/devsecops-cicd-pipeline/.github/workflows/devsecops.yml@refs/heads/main"
+                    issuer: "https://token.actions.githubusercontent.com"
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: tasksec-disallow-latest-tag
+spec:
+  validationFailureAction: Enforce
+  rules:
+    - name: require-explicit-tag
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - tasksec-staging
+                - tasksec-prod
+      validate:
+        message: "Le tag :latest est interdit. Utilisez une version explicite ou un digest SHA256."
+        pattern:
+          spec:
+            containers:
+              - image: "!*:latest"

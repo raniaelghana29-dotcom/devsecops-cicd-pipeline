@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.db
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+coverage.xml
+
+# Secrets & environnement local (ne jamais commiter)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Rapports locaux générés
+bandit-report.json
+sbom-*.json
+results.sarif
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
