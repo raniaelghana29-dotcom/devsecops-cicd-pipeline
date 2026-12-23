@@ -145,7 +145,7 @@ jobs:
           persist-credentials: false
 
       - name: Run Trivy vulnerability & license scan (filesystem)
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -182,7 +182,7 @@ jobs:
           failure-threshold: warning
 
       - name: Run Checkov (Terraform, Kubernetes, Helm, Docker)
-        uses: bridgecrewio/checkov-action@master
+        uses: bridgecrewio/checkov-action@v12
         with:
           directory: infra
           framework: terraform,kubernetes,helm
@@ -244,7 +244,7 @@ jobs:
             tasksec-frontend:ci
 
       - name: Trivy scan Backend Image
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: tasksec-backend:ci
           severity: CRITICAL,HIGH
@@ -253,7 +253,7 @@ jobs:
           trivyignores: .trivyignore
 
       - name: Trivy scan Frontend Image
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: tasksec-frontend:ci
           severity: CRITICAL,HIGH
@@ -380,3 +380,24 @@ jobs:
             fi
           done
           echo "Quality Gate VALIDÉ : livraison autorisée."
+
+      - name: Notify on Quality Gate failure (Slack / Telegram / Log)
+        if: failure()
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          MSG="🚨 Quality Gate DevSecOps BLOQUÉ sur ${{ github.repository }} (branche: ${{ github.ref_name }}, commit: ${{ github.sha }}). Détails: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          if [ -n "$SLACK_WEBHOOK_URL" ]; then
+            curl -sf -X POST -H 'Content-type: application/json' \
+              --data "{\"text\":\"${MSG}\"}" "$SLACK_WEBHOOK_URL" || true
+            echo "Notification Slack envoyée."
+          elif [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            curl -sf -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              -d "chat_id=${TELEGRAM_CHAT_ID}" \
+              --data-urlencode "text=${MSG}" >/dev/null || true
+            echo "Notification Telegram envoyée."
+          else
+            echo "::warning title=Notification DevSecOps::${MSG} (Configurez le secret SLACK_WEBHOOK_URL ou TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID pour activer l'alerte externe.)"
+          fi

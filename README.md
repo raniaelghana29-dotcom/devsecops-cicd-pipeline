@@ -84,6 +84,8 @@ docker compose -f docker-compose.monitoring.yml up -d
 3. [Rapport de tests — Comparaison Avant / Après DevSecOps](docs/03-rapport-tests-avant-apres.md)
 4. [Guide développeur & scénario de soutenance](docs/04-guide-developpeurs-et-soutenance.md)
 5. [Checklist de sécurisation de la chaîne CI/CD (Phase 5)](docs/05-securisation-chaine-cicd.md)
+6. [Rapport final PFA (prêt à exporter en PDF/Word)](docs/06-rapport-final-pfa.md)
+7. [Slides de soutenance (format Marp / PowerPoint)](docs/07-slides-soutenance.md)
 
 ---
 
