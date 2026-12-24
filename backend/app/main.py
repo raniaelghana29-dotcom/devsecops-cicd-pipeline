@@ -13,6 +13,7 @@ from collections.abc import Generator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from enum import Enum
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -25,7 +26,19 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sess
 # Configuration
 # ---------------------------------------------------------------------------
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./tasksec.db")
+def _load_database_url() -> str:
+    """Charge DATABASE_URL depuis un fichier secret monté (Kubernetes), sinon depuis l'env."""
+    secret_file = os.getenv("DATABASE_URL_FILE")
+    if secret_file:
+        secret_path = Path(secret_file)
+        if secret_path.is_file():
+            value = secret_path.read_text(encoding="utf-8").strip()
+            if value:
+                return value
+    return os.getenv("DATABASE_URL", "sqlite:///./tasksec.db")
+
+
+DATABASE_URL = _load_database_url()
 APP_ENV = os.getenv("APP_ENV", "development")
 APP_VERSION = os.getenv("APP_VERSION", "1.0.0")
 ALLOWED_ORIGINS = [

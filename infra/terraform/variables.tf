@@ -5,9 +5,9 @@ variable "kubeconfig_path" {
 }
 
 variable "namespace" {
-  description = "Namespace Kubernetes pour TaskSec."
+  description = "Namespace Kubernetes dédié pour TaskSec."
   type        = string
-  default     = "tasksec-staging"
+  default     = "tasksec"
 }
 
 variable "environment" {

@@ -11,7 +11,7 @@ spec:
     path: infra/k8s
   destination:
     server: https://kubernetes.default.svc
-    namespace: tasksec-staging
+    namespace: tasksec
   syncPolicy:
     automated:
       prune: true

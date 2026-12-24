@@ -17,6 +17,7 @@ spec:
               kinds:
                 - Pod
               namespaces:
+                - tasksec
                 - tasksec-staging
                 - tasksec-prod
       verifyImages:
@@ -42,6 +43,7 @@ spec:
               kinds:
                 - Pod
               namespaces:
+                - tasksec
                 - tasksec-staging
                 - tasksec-prod
       validate:

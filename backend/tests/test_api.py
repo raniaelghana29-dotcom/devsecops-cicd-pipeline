@@ -101,3 +101,12 @@ def test_not_found_returns_404(client: TestClient):
     assert client.get("/api/tasks/9999").status_code == 404
     assert client.patch("/api/tasks/9999", json={"status": "open"}).status_code == 404
     assert client.delete("/api/tasks/9999").status_code == 404
+
+
+def test_load_database_url_from_secret_file(tmp_path, monkeypatch):
+    from app.main import _load_database_url
+
+    secret = tmp_path / "database-url"
+    secret.write_text("sqlite:///./from_secret.db\n", encoding="utf-8")
+    monkeypatch.setenv("DATABASE_URL_FILE", str(secret))
+    assert _load_database_url() == "sqlite:///./from_secret.db"

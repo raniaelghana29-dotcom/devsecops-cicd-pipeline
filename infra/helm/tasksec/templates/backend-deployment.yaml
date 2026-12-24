@@ -2,9 +2,12 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Release.Name }}-backend
+  namespace: {{ .Values.namespace }}
   labels:
     app: tasksec-backend
     app.kubernetes.io/part-of: tasksec
+  annotations:
+    checkov.io/skip1: "CKV_K8S_43=Template image tag; pass --set backend.image.digest=sha256:... from CI/CD after GHCR push"
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
@@ -25,7 +28,11 @@ spec:
           type: RuntimeDefault
       containers:
         - name: backend
+          {{- if .Values.backend.image.digest }}
+          image: "{{ .Values.backend.image.repository }}@{{ .Values.backend.image.digest }}"
+          {{- else }}
           image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+          {{- end }}
           imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.backend.port }}
@@ -33,11 +40,8 @@ spec:
             - configMapRef:
                 name: {{ .Release.Name }}-config
           env:
-            - name: DATABASE_URL
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.backend.existingSecretName }}
-                  key: {{ .Values.backend.existingSecretKey }}
+            - name: DATABASE_URL_FILE
+              value: "/run/secrets/db/{{ .Values.backend.existingSecretKey }}"
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -60,6 +64,13 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: db-secret
+              mountPath: /run/secrets/db
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: db-secret
+          secret:
+            secretName: {{ .Values.backend.existingSecretName }}
+            defaultMode: 0440

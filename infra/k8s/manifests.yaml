@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: tasksec-staging
+  name: tasksec
   labels:
     app.kubernetes.io/part-of: tasksec
     pod-security.kubernetes.io/enforce: restricted
@@ -12,7 +12,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: tasksec-config
-  namespace: tasksec-staging
+  namespace: tasksec
 data:
   APP_ENV: "staging"
   APP_VERSION: "1.0.0"
@@ -22,9 +22,11 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: tasksec-backend
-  namespace: tasksec-staging
+  namespace: tasksec
   labels:
     app: tasksec-backend
+  annotations:
+    checkov.io/skip1: "CKV_K8S_43=Template image tag; CI/CD injects real immutable GHCR sha256 digest after push (no fake digest in Git)"
 spec:
   replicas: 2
   selector:
@@ -53,11 +55,8 @@ spec:
             - configMapRef:
                 name: tasksec-config
           env:
-            - name: DATABASE_URL
-              valueFrom:
-                secretKeyRef:
-                  name: tasksec-db-secret
-                  key: database-url
+            - name: DATABASE_URL_FILE
+              value: "/run/secrets/db/database-url"
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -86,29 +85,39 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: db-secret
+              mountPath: /run/secrets/db
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: db-secret
+          secret:
+            secretName: tasksec-db-secret
+            defaultMode: 0440
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: backend
-  namespace: tasksec-staging
+  namespace: tasksec
 spec:
   selector:
     app: tasksec-backend
   ports:
-    - port: 8000
+    - name: http
+      port: 8000
       targetPort: 8000
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: tasksec-frontend
-  namespace: tasksec-staging
+  namespace: tasksec
   labels:
     app: tasksec-frontend
+  annotations:
+    checkov.io/skip1: "CKV_K8S_43=Template image tag; CI/CD injects real immutable GHCR sha256 digest after push (no fake digest in Git)"
 spec:
   replicas: 2
   selector:
@@ -122,8 +131,9 @@ spec:
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 101
-        runAsGroup: 101
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -162,20 +172,127 @@ spec:
               mountPath: /var/cache/nginx
             - name: nginx-run
               mountPath: /var/run
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: nginx-cache
           emptyDir: {}
         - name: nginx-run
+          emptyDir: {}
+        - name: tmp
           emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: frontend
-  namespace: tasksec-staging
+  namespace: tasksec
 spec:
   selector:
     app: tasksec-frontend
   ports:
-    - port: 8080
+    - name: http
+      port: 8080
       targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: tasksec
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend
+  namespace: tasksec
+spec:
+  podSelector:
+    matchLabels:
+      app: tasksec-frontend
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: tasksec-backend
+      ports:
+        - protocol: TCP
+          port: 8000
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-backend
+  namespace: tasksec
+spec:
+  podSelector:
+    matchLabels:
+      app: tasksec-backend
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: tasksec-frontend
+      ports:
+        - protocol: TCP
+          port: 8000
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: 8000
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: tasksec-db
+      ports:
+        - protocol: TCP
+          port: 5432
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-db
+  namespace: tasksec
+spec:
+  podSelector:
+    matchLabels:
+      app: tasksec-db
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: tasksec-backend
+      ports:
+        - protocol: TCP
+          port: 5432
