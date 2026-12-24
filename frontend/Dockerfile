@@ -3,7 +3,8 @@
 FROM nginxinc/nginx-unprivileged:1.27-alpine
 
 USER 0
-RUN addgroup -g 10001 -S appgroup \
+RUN apk upgrade --no-cache \
+    && addgroup -g 10001 -S appgroup \
     && adduser -u 10001 -S -D -H -G appgroup appuser \
     && mkdir -p /var/cache/nginx /var/run /tmp \
     && chown -R 10001:10001 /var/cache/nginx /var/run /tmp /etc/nginx/conf.d /usr/share/nginx/html
