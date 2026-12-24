@@ -5,17 +5,17 @@
   "tags": ["devsecops", "tasksec", "pfa"],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "15s",
   "panels": [
     {
       "id": 1,
       "type": "stat",
-      "title": "Requêtes HTTP totales",
-      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 },
+      "title": "Disponibilité API (up)",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
       "targets": [
         {
-          "expr": "sum(tasksec_http_requests_total)",
+          "expr": "up{job=\"tasksec-backend\"}",
           "refId": "A"
         }
       ]
@@ -23,8 +23,20 @@
     {
       "id": 2,
       "type": "stat",
+      "title": "Requêtes HTTP totales",
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(tasksec_http_requests_total) or vector(0)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
       "title": "Erreurs HTTP (4xx/5xx)",
-      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 0 },
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
       "targets": [
         {
           "expr": "sum(tasksec_http_requests_total{status_code=~\"4..|5..\"}) or vector(0)",
@@ -33,14 +45,39 @@
       ]
     },
     {
-      "id": 3,
+      "id": 4,
+      "type": "stat",
+      "title": "Latence HTTP P95 (s)",
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(tasksec_http_request_duration_seconds_bucket[5m])))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 5,
       "type": "timeseries",
       "title": "Débit des requêtes par endpoint",
-      "gridPos": { "h": 8, "w": 16, "x": 0, "y": 6 },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
       "targets": [
         {
           "expr": "sum by (endpoint) (rate(tasksec_http_requests_total[1m]))",
           "legendFormat": "{{endpoint}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "barchart",
+      "title": "Tâches de sécurité enregistrées par sévérité (TaskSec)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
+      "targets": [
+        {
+          "expr": "sum by (severity) (tasksec_tasks_total)",
+          "legendFormat": "{{severity}}",
           "refId": "A"
         }
       ]

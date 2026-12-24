@@ -207,16 +207,19 @@ La politique complète est formalisée dans `docs/02-politique-securite-pipeline
 | **Bandit** (SAST) | `bandit -r app -ll` | ✅ **0 vulnérabilité** détectée (223 lignes analysées) |
 | **Docker Compose** | `docker compose config --quiet` | ✅ `docker-compose.yml` et `docker-compose.monitoring.yml` valides |
 
-### 6.2 Validation réelle sur GitHub Actions
+### 6.2 Validation réelle sur GitHub Actions (audit du commit `9b14eb1`)
 
-Lors du premier push sur GitHub (et de la Pull Request automatique **#12** créée par Dependabot), le pipeline s’est exécuté et a validé en conditions réelles le fonctionnement du Quality Gate :
-- ✅ **Secrets Scan (Gitleaks)** : réussi
-- ✅ **SAST (Bandit & Semgrep)** : réussi
-- ✅ **SCA & Licenses (Trivy)** : réussi
-- ✅ **IaC & Dockerfile Scan** : réussi
-- ❌ **Lint & Unit Tests** : bloqué sur la mise à jour majeure proposée par Dependabot (`ruff 0.8.4` → `0.17.8`)
-- ⊘ **Build, Scan, SBOM & Sign** et **DAST** : annulés automatiquement (économie de temps runner)
-- ❌ **Quality Gate** : livraison bloquée comme attendu
+Lors de l’exécution réelle du workflow **DevSecOps CI/CD Pipeline** (run `51411968647` sur `main`) et **OpenSSF Scorecard** (run `51411968595` sur `main`) :
+- ✅ **Secrets Scan (Gitleaks)** : `success`
+- ✅ **SAST (Bandit & Semgrep)** : `success`
+- ✅ **SCA & Licenses (Trivy)** : `success`
+- ✅ **IaC & Dockerfile Scan** : `success` *(avant passage de Checkov en `soft_fail: false`)*
+- ❌ **Lint & Unit Tests** : `failure` à l’étape `Run pytest with coverage` (invocation `pytest` sans `python -m` / `pythonpath = ["."]`) — **corrigé**
+- ⊘ **Build, Scan, SBOM & Sign** et **Staging Deploy & DAST** : `skipped` (prérequis en échec)
+- ❌ **Quality Gate** : `failure` (livraison bloquée comme prévu)
+- ❌ **OpenSSF Scorecard** : `failure` à l’étape `Pull gcr.io/openssf/scorecard-action:v2.4.0` — **mis à jour vers `v2.6.0` (SHA vérifié)**
+
+> Les durées complètes du pipeline vert, le rapport DAST OWASP ZAP, la signature Cosign vérifiée sur GHCR et les artefacts SBOM restent à constater après le push des présentes corrections sur `main`.
 
 ### 6.3 Comparaison Avant / Après DevSecOps
 

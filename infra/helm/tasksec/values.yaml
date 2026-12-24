@@ -1,6 +1,8 @@
 replicaCount: 2
 
 environment: staging
+allowedOrigins: "https://tasksec.local"
+appVersion: "1.0.0"
 
 backend:
   image:
@@ -8,6 +10,8 @@ backend:
     tag: "1.0.0"
     pullPolicy: Always
   port: 8000
+  existingSecretName: tasksec-db-secret
+  existingSecretKey: database-url
   resources:
     requests:
       cpu: 100m
@@ -29,3 +33,6 @@ frontend:
     limits:
       cpu: 200m
       memory: 128Mi
+
+networkPolicy:
+  enabled: true

@@ -16,7 +16,7 @@ from enum import Enum
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
-from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import DateTime, Integer, String, Text, create_engine, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
@@ -129,6 +129,11 @@ REQUEST_LATENCY = Histogram(
     "Durée de traitement des requêtes HTTP",
     ["method", "endpoint"],
 )
+TASKS_GAUGE = Gauge(
+    "tasksec_tasks_total",
+    "Nombre réel de tâches de sécurité par sévérité et statut",
+    ["severity", "status"],
+)
 
 
 # ---------------------------------------------------------------------------
@@ -217,8 +222,16 @@ def health_check() -> dict[str, str]:
 
 
 @app.get("/metrics", tags=["Système"])
-def metrics() -> Response:
+def metrics(db: Session = Depends(get_db)) -> Response:
     """Expose les métriques au format Prometheus."""
+    counts: dict[tuple[str, str], int] = {
+        (sev.value, st.value): 0 for sev in SeverityEnum for st in StatusEnum
+    }
+    for task in db.scalars(select(SecurityTask)).all():
+        key = (task.severity, task.status)
+        counts[key] = counts.get(key, 0) + 1
+    for (sev, st), value in counts.items():
+        TASKS_GAUGE.labels(severity=sev, status=st).set(value)
     return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 

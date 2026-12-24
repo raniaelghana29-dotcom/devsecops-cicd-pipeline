@@ -41,9 +41,15 @@ def test_health_check(client: TestClient):
 
 def test_metrics_endpoint(client: TestClient):
     client.get("/health")
+    client.post(
+        "/api/tasks",
+        json={"title": "Audit dépendance test", "description": "", "severity": "high"},
+    )
     res = client.get("/metrics")
     assert res.status_code == 200
     assert "tasksec_http_requests_total" in res.text
+    assert "tasksec_http_request_duration_seconds_bucket" in res.text
+    assert 'tasksec_tasks_total{severity="high",status="open"} 1.0' in res.text
 
 
 def test_crud_task_lifecycle(client: TestClient):

@@ -17,8 +17,8 @@ Ce rapport compare une chaîne CI/CD classique (build + tests sans contrôles de
 | Tests dynamiques (DAST) | Manuels / absents | **OWASP ZAP Baseline** automatique sur staging éphémère |
 | Politiques d'admission K8s | Aucune | **Kyverno** (images signées obligatoires, `:latest` interdit) |
 | Temps de détection d'une vulnérabilité | Jours / semaines (après déploiement) | Quelques minutes (dès la Pull Request) |
-| Durée estimée du pipeline CI/CD | ~1 min 30 s | ~5 à 8 min (jobs parallélisés) |
-| MTTR (temps moyen de correction) | Élevé (contexte perdu) | Réduit grâce aux retours immédiats sur la PR |
+| Durée mesurée du pipeline CI/CD | À mesurer sur run complet | À mesurer après exécution verte complète |
+| MTTR (temps moyen de correction) | À mesurer | À mesurer sur l'historique des PR / issues |
 
 ---
 

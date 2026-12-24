@@ -23,11 +23,11 @@ Conformément aux bonnes pratiques DevSecOps :
 | SAST Multi-langages | Semgrep | Règles `p/owasp-top-ten`, `p/python`, `p/javascript`, `p/dockerfile` | **Bloquant** |
 | SCA & Licences | Trivy (`fs`) | `CRITICAL`, `HIGH` avec correctif disponible (`ignore-unfixed: true`) | **Bloquant** |
 | Dockerfile | Hadolint | Seuil `warning` | **Bloquant** |
-| IaC | Checkov | Terraform / Kubernetes / Helm | **Audit** (rapport CLI, passage bloquant prévu après stabilisation) |
+| IaC | Checkov | Terraform / Kubernetes / Helm | **Bloquant** (`soft_fail: false`) |
 | Scan Image | Trivy (`image`) | `CRITICAL`, `HIGH` avec correctif disponible | **Bloquant** |
 | SBOM | Syft | Génération CycloneDX JSON obligatoire | **Bloquant** (artefact produit) |
-| Signature artefact | Cosign (Sigstore) | Signature keyless OIDC sur `main` | **Bloquant** (sur `main`) |
-| DAST Staging | OWASP ZAP Baseline | Scan actif passif/baseline sur `http://127.0.0.1:8080` | **Bloquant** (`-I` pour ne bloquer que sur alertes critiques/échec) |
+| Signature artefact | Cosign (Sigstore) | Signature keyless OIDC + `cosign verify` sur `main` | **Bloquant** (sur `main`) |
+| DAST Staging | OWASP ZAP Baseline | Scan sur images exactes (`--no-build`), CRUD PostgreSQL vérifié | **Bloquant** (`-I` pour ne bloquer que sur alertes critiques/échec) |
 
 ---
 
