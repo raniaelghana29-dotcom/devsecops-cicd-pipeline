@@ -374,6 +374,9 @@ jobs:
             docker compose ps -a
             echo "=== DOCKER COMPOSE LOGS ==="
             docker compose logs --no-color
+            DIAG=$(docker compose ps -a --format '{{.Service}}={{.State}}({{.Status}})' | tr '\n' '; ')
+            LOGS=$(docker compose logs --no-color --tail=25 2>&1 | sed "s/${POSTGRES_PASSWORD}/***REDACTED***/g" | tr '\r\n' ' ' | cut -c1-1000)
+            echo "::error title=StagingDiag::${DIAG} || LOGS: ${LOGS}"
             exit 1
           fi
           for i in $(seq 1 30); do
